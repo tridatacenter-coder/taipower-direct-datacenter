@@ -1,0 +1,51 @@
+name: service direct fetch
+
+# service.taipower.com.tw 直連組（region_power／region_flow）。
+# 排程不用 GitHub 內建 schedule，由 cron-job.org 觸發 workflow_dispatch，
+# 以 group 輸入分組：always 即時檔、daily 每日檔、all 全部。
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: "抓取分組"
+        required: true
+        default: "always"
+        type: choice
+        options: [always, daily, all]
+
+concurrency:
+  group: service-direct-${{ inputs.group }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: "pip" }
+
+      - run: pip install -r requirements.txt
+
+      - name: Fetch (service direct, per-item fault tolerant)
+        run: python scripts/fetch_service_direct.py --group "${{ inputs.group }}" --out out
+
+      - name: Upload to Box + heartbeat
+        env:
+          BOX_ACCESS_TOKEN: ${{ secrets.BOX_ACCESS_TOKEN }}
+        run: python scripts/box_upload.py --out out --kind service-direct
+
+      # Box 上傳失敗（或缺 token）時保留本輪資料與 manifest／心跳，短保留供搬回驗證
+      - name: Keep artifact on upload failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: service-direct-${{ inputs.group }}-${{ github.run_id }}
+          path: out/
+          retention-days: 3
