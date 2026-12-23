@@ -7,7 +7,10 @@
 service＋月報組完整清單待研一所補，見 SERVICE_GROUP.md）。
 
 逐項容錯：單項逾時／HTTP 錯誤只記錄、續抓其他項；403 不重試
-（同 IP 重試無用），其他錯誤重試 1 次。全失敗也 exit 0，
+（同 IP 重試無用），逾時與其他錯誤重試 1 次。
+timeout connect 10 秒／read 120 秒（2026-12-23 首跑實測：
+region_flow 成功耗時 67.7 秒、region_power read timeout=30 逾時，
+service 端回應慢，read 上限拉長至 120 秒）。全失敗也 exit 0，
 結果看 manifest／心跳，不寄失敗通知信。
 輸出 repo 內 data/<key>/<檔>、manifest/latest-<kind>-<group>.json
 與 heartbeat/<kind>-<group>.json，由 workflow commit 回 repo，
@@ -44,7 +47,7 @@ HEADERS = {
 def fetch_one(source, now, root_dir):
     """抓單一來源，回傳 manifest entry；失敗不拋例外。"""
     t0 = time.time()
-    timeout = 60 if source["key"] == "region_flow" else 30
+    timeout = (10, 120)  # (connect, read)；首跑實測 service 回應慢
     last_err = "unknown"
     for attempt in (1, 2):
         try:
@@ -61,6 +64,10 @@ def fetch_one(source, now, root_dir):
             log.warning(f"{source['key']} {last_err}")
             if e.response.status_code == 403:
                 break
+        except (requests.Timeout, requests.ConnectionError) as e:
+            # 逾時／連線錯誤重試 1 次（attempt 2），逐項容錯不中斷整輪
+            last_err = f"{type(e).__name__}: {e}"
+            log.warning(f"{source['key']} 第 {attempt} 次逾時/連線錯誤: {e}")
         except Exception as e:
             last_err = f"{type(e).__name__}: {e}"
             log.warning(f"{source['key']} 連線錯誤: {e}")
