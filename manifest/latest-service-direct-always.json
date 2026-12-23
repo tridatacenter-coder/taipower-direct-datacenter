@@ -1,0 +1,28 @@
+{
+  "run_id": "20261223-163927",
+  "route": "service-direct",
+  "group": "always",
+  "started_at": "2026-12-23T16:39:27.292361+08:00",
+  "duration_secs": 1.4,
+  "counts": {
+    "ok": 1,
+    "skip": 0,
+    "fail": 0
+  },
+  "failures": [],
+  "entries": [
+    {
+      "key": "region_power",
+      "status": "ok",
+      "files": [
+        {
+          "name": "11512231639.csv",
+          "bytes": 201,
+          "sha256": "9677db9d1c5ffd6f3f9db9bd61a110e3190afd006866c3ae32d90e29c258de08"
+        }
+      ],
+      "error": null,
+      "duration_secs": 1.4
+    }
+  ]
+}
