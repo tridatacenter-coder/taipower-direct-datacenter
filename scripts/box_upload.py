@@ -116,8 +116,8 @@ class BoxClient:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="out")
-    ap.add_argument("--kind", default="www-direct",
-                    help="心跳標記來源 workflow，如 www-direct／www-browser-daily")
+    ap.add_argument("--kind", default="service-direct",
+                    help="心跳標記來源 workflow，如 service-direct／www-browser")
     args = ap.parse_args()
     out_dir = Path(args.out)
     manifest_path = out_dir / "manifest.json"
@@ -129,6 +129,7 @@ def main():
     token = os.environ.get("BOX_ACCESS_TOKEN", "").strip()
     heartbeat = {
         "kind": args.kind,
+        "route": manifest.get("route"),
         "run_id": manifest.get("run_id"),
         "group": manifest.get("group"),
         "fetch_started_at": manifest.get("started_at"),
