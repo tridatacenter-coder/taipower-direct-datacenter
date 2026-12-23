@@ -1,0 +1,56 @@
+name: www browser fetch
+
+# www.taipower.com.tw 瀏覽器模擬組（Playwright headless，www 不直連）。
+# 排程不用 GitHub 內建 schedule，由 cron-job.org 觸發 workflow_dispatch，
+# 以 group 輸入分組：always 即時檔、hourly 前日曲線、daily 月報入口頁、
+# weekly 年度檔、all 全部。單輪耗時寫入心跳 browser_duration_secs，
+# always 組先驗證耗時是否穩定 5 分鐘內，再決定觸發頻率。
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: "抓取分組"
+        required: true
+        default: "always"
+        type: choice
+        options: [always, hourly, daily, weekly, all]
+
+concurrency:
+  group: www-browser-${{ inputs.group }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: "pip" }
+
+      - run: pip install -r requirements-browser.txt
+
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Fetch (www browser, per-item fault tolerant)
+        run: python scripts/fetch_www_browser.py --group "${{ inputs.group }}" --out out
+
+      - name: Upload to Box + heartbeat
+        env:
+          BOX_ACCESS_TOKEN: ${{ secrets.BOX_ACCESS_TOKEN }}
+        run: python scripts/box_upload.py --out out --kind www-browser
+
+      # Box 上傳失敗（或缺 token）時保留本輪資料與 manifest／心跳，短保留供搬回驗證
+      - name: Keep artifact on upload failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: www-browser-${{ inputs.group }}-${{ github.run_id }}
+          path: out/
+          retention-days: 3
