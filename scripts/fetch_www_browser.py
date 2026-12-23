@@ -1,29 +1,35 @@
-"""fetch_www_browser.py — www.taipower.com.tw 瀏覽器模擬抓取。
+"""fetch_www_browser.py — www.taipower.com.tw 多方法並行嘗試抓取。
 
-依董事長 2026-12-23 指示：www 全部走 Playwright headless
-瀏覽器模擬，不再直連探測（直連已被 CloudFront 按 IP 擋）。
-抓 sources.py 中 route="www-browser" 的 23 檔，依 --group 分頻：
-always（即時 6 檔）／hourly（前日曲線＋每日尖峰 3 檔）／
-daily（月報入口頁 8 檔）／weekly（年度 reserve 6 檔）／all。
+依董事長 2026-12-23 指示：模擬器、直連、其他方法都放下去跑，
+不管哪條通、通了就存。抓 sources.py 中 route="www-browser"
+的 23 檔，依 --group 分頻：always（即時 6 檔）／hourly（前日
+曲線＋每日尖峰 3 檔）／daily（月報入口頁 8 檔）／weekly
+（年度 reserve 6 檔）／all。
 
-作法（2026-12-23 首跑修正）：首跑以 context.request 抓資料檔，
-always 6 檔全 HTTP 403（CloudFront ERROR 頁）、整輪僅 0.8 秒，
-疑似 request 層被擋或暖機未建立工作階段。改真實頁面導航：
-headless Chromium（真實 UA、zh-TW locale、Asia/Taipei 時區）
-先 goto 官網首頁等 networkidle＋停留數秒，再逐檔 page.goto
-資料 URL 取 response body；goto 觸發下載或取不到 body 時，
-退回首頁同源頁面內 fetch（credentials 同源）取內容。
-月報入口頁 goto 後抓頁內 PDF 連結（最多 5 個），找不到存頁面本身。
-逐項容錯：單檔失敗只記錄、續抓其他檔；每檔記錄 HTTP 狀態、
-抓取方式與耗時，403 照實記錄不假裝成功；全失敗也 exit 0，
-結果看 manifest／心跳（抓不到照實記錄卡點，不硬湊）。
+每檔依序嘗試以下方法，直到成功為止（逐項容錯，單檔全失敗
+只記錄、續抓其他檔；403 照實記錄不假裝成功）：
+  1. browser：Playwright headless 真實頁面導航（暖機官網首頁
+     後逐檔 page.goto，失敗退回同源頁面內 fetch）
+  2. direct：requests 直連（真實 UA、zh-TW headers）
+  3. curl-cffi：curl_cffi impersonate Chrome（TLS 指紋模擬；
+     未安裝就跳過並記錄）
+  4. alt-host-no-www：taipower.com.tw（無 www）同路徑直連
+     alt-host-service：service.taipower.com.tw 同路徑直連
+  5. http：http:// 明文同路徑直連（轉址照實記錄最終 URL）
+不用 Cloudflare Worker、不用任何 proxy 連結、不用密鑰。
+manifest entry 記錄成功 method、http_status，以及 attempts
+（每種方法的 http_status／error 摘要與耗時），供判斷哪條路通、
+哪條被擋。月報入口頁拿到頁面後才抓頁內 PDF（最多 5 個，
+PDF 同樣走多方法），找不到 PDF 存頁面本身。
 
-單輪耗時（瀏覽器啟動＋暖機＋抓取）寫入 manifest 的
-browser_duration_secs 並經心跳回報；always 組先驗證耗時是否
+整輪耗時寫入 manifest／心跳的 total_duration_secs，並保留
+browser_duration_secs 欄位相容既有判讀（兩者同值：瀏覽器
+全程開啟、多方法都在同一輪內跑）。always 組先驗證耗時是否
 穩定 5 分鐘內，再決定觸發頻率。
 輸出 repo 內 data/<key>/<檔>、manifest/latest-<kind>-<group>.json
 與 heartbeat/<kind>-<group>.json，由 workflow commit 回 repo，
 datacenter 再定時同步 Box datacenter-github（無 Box 權杖）。
+全失敗也 exit 0，結果看 manifest／心跳。
 """
 
 import argparse
@@ -34,7 +40,9 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse, urlunparse
+
+import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import (TAIPEI, entry, filename_for, roc_date, save_file,  # noqa: E402
@@ -49,9 +57,15 @@ WARMUP_URL = "https://www.taipower.com.tw/"
 USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
               "AppleWebKit/537.36 (KHTML, like Gecko) "
               "Chrome/139.0.0.0 Safari/537.36")
+HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": "*/*",
+    "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8",
+}
 PDF_RE = re.compile(r"""["']([^"']+\.pdf(?:\?[^"']*)?)["']""", re.I)
 MAX_PDFS_PER_PAGE = 5
 GOTO_TIMEOUT_MS = 60000
+DIRECT_TIMEOUT = (10, 30)  # (connect, read) 秒
 
 
 class HttpError(RuntimeError):
@@ -60,12 +74,32 @@ class HttpError(RuntimeError):
         self.status = status
 
 
-def _goto_body(page, url):
-    """真實頁面導航取 response body，回傳 (status, body bytes)。
+class MultiFetchError(RuntimeError):
+    """全部方法都失敗；attempts 帶每種方法的結果摘要。"""
 
-    HTTP 非 2xx 拋 HttpError（帶狀態碼）；goto 觸發下載等
-    Playwright 例外原樣拋出，由呼叫端決定是否退回頁面內 fetch。
-    """
+    def __init__(self, attempts):
+        summary = "; ".join(
+            f"{a['method']}="
+            + (f"HTTP {a['http_status']}" if a.get("http_status")
+               else a.get("error", "fail")[:80])
+            for a in attempts)
+        super().__init__(f"全部方法失敗：{summary}")
+        self.attempts = attempts
+
+
+def _record(attempts, method, t0, status=None, error=None, note=None):
+    a = {"method": method, "http_status": status,
+         "error": error, "duration_secs": round(time.time() - t0, 1)}
+    if note:
+        a["note"] = note
+    attempts.append(a)
+    return a
+
+
+# ── 方法 1：瀏覽器模擬真實導航 ──────────────────────────────────────
+
+def _goto_body(page, url):
+    """真實頁面導航取 response body，回傳 (status, body bytes)。"""
     resp = page.goto(url, wait_until="domcontentloaded",
                      timeout=GOTO_TIMEOUT_MS)
     if resp is None:
@@ -77,7 +111,7 @@ def _goto_body(page, url):
 
 
 def _fetch_in_page(home_page, url):
-    """退回作法：首頁同源頁面內 fetch，回傳 (status, body bytes)。"""
+    """首頁同源頁面內 fetch，回傳 (status, body bytes)。"""
     result = home_page.evaluate(
         """async (url) => {
             const r = await fetch(url, {credentials: "include"});
@@ -96,33 +130,139 @@ def _fetch_in_page(home_page, url):
     return result["status"], body
 
 
-def _get(page, home_page, url):
-    """先真實導航、失敗退回頁面內 fetch。
-
-    回傳 (status, body, method)；403 兩種方式都擋時拋 HttpError，
-    照實記錄。導航遇下載觸發等非 HTTP 例外才退回 fetch；
-    HTTP 錯誤（含 403）直接退回 fetch 再試一次同源請求，
-    仍失敗以 fetch 的狀態為準記錄。
-    """
+def _try_browser(page, home_page, url, attempts):
+    """goto，失敗退回頁面內 fetch；成功回 (status, body, method)。"""
+    t0 = time.time()
     try:
         status, body = _goto_body(page, url)
-        return status, body, "goto"
+        _record(attempts, "browser-goto", t0, status=status)
+        return status, body, "browser-goto"
     except Exception as e:
-        log.warning(f"goto 失敗（{type(e).__name__}: {e}），"
+        _record(attempts, "browser-goto", t0,
+                status=getattr(e, "status", None),
+                error=f"{type(e).__name__}: {e}"[:300])
+        log.warning(f"browser-goto 失敗（{type(e).__name__}: {e}），"
                     f"退回頁面內 fetch: {url}")
+    t0 = time.time()
+    try:
         status, body = _fetch_in_page(home_page, url)
-        return status, body, "in-page-fetch"
+        _record(attempts, "browser-in-page-fetch", t0, status=status)
+        return status, body, "browser-in-page-fetch"
+    except Exception as e:
+        _record(attempts, "browser-in-page-fetch", t0,
+                status=getattr(e, "status", None),
+                error=f"{type(e).__name__}: {e}"[:300])
+        raise
+
+
+# ── 方法 2／4／5：requests 直連（原主機、替代主機、http 明文）──────
+
+def _try_requests(method, url, attempts):
+    t0 = time.time()
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=DIRECT_TIMEOUT)
+        note = None
+        if resp.history or resp.url != url:
+            note = (f"redirect {[r.status_code for r in resp.history]}"
+                    f" -> {resp.url}")
+        if not resp.ok:
+            _record(attempts, method, t0, status=resp.status_code,
+                    error=f"HTTP {resp.status_code}: "
+                          f"{resp.content[:200]!r}", note=note)
+            raise HttpError(resp.status_code, resp.content)
+        _record(attempts, method, t0, status=resp.status_code, note=note)
+        return resp.status_code, resp.content, method
+    except HttpError:
+        raise
+    except Exception as e:
+        _record(attempts, method, t0,
+                error=f"{type(e).__name__}: {e}"[:300])
+        raise
+
+
+# ── 方法 3：curl_cffi impersonate Chrome（TLS 指紋模擬）────────────
+
+def _try_curl_cffi(url, attempts):
+    t0 = time.time()
+    try:
+        from curl_cffi import requests as cffi_requests
+    except ImportError as e:
+        _record(attempts, "curl-cffi", t0,
+                error=f"skipped: curl_cffi 未安裝 ({e})"[:300])
+        raise
+    try:
+        resp = cffi_requests.get(url, headers=HEADERS,
+                                 impersonate="chrome", timeout=30)
+        if not (200 <= resp.status_code < 300):
+            _record(attempts, "curl-cffi", t0, status=resp.status_code,
+                    error=f"HTTP {resp.status_code}: "
+                          f"{resp.content[:200]!r}")
+            raise HttpError(resp.status_code, resp.content)
+        _record(attempts, "curl-cffi", t0, status=resp.status_code)
+        return resp.status_code, resp.content, "curl-cffi"
+    except HttpError:
+        raise
+    except Exception as e:
+        _record(attempts, "curl-cffi", t0,
+                status=getattr(getattr(e, "response", None),
+                               "status_code", None),
+                error=f"{type(e).__name__}: {e}"[:300])
+        raise
+
+
+# ── 多方法依序嘗試 ──────────────────────────────────────────────────
+
+def _alt_urls(url):
+    """替代主機同路徑 URL；非 www 主機回空清單。"""
+    p = urlparse(url)
+    if p.hostname != "www.taipower.com.tw":
+        return []
+    return [
+        ("alt-host-no-www",
+         urlunparse(p._replace(netloc="taipower.com.tw"))),
+        ("alt-host-service",
+         urlunparse(p._replace(netloc="service.taipower.com.tw"))),
+    ]
+
+
+def _get(page, home_page, url):
+    """依序嘗試全部方法直到成功。
+
+    回傳 (status, body, method, attempts)；全失敗拋 MultiFetchError
+    （帶 attempts），403 等照實記錄在 attempts 裡。
+    """
+    attempts = []
+    tries = [
+        lambda: _try_browser(page, home_page, url, attempts),
+        lambda: _try_requests("direct", url, attempts),
+        lambda: _try_curl_cffi(url, attempts),
+    ]
+    tries += [lambda m=m, u=u: _try_requests(m, u, attempts)
+              for m, u in _alt_urls(url)]
+    p = urlparse(url)
+    if p.scheme == "https":
+        http_url = urlunparse(p._replace(scheme="http"))
+        tries.append(lambda: _try_requests("http", http_url, attempts))
+    for try_one in tries:
+        try:
+            status, body, method = try_one()
+            return status, body, method, attempts
+        except Exception:
+            continue
+    raise MultiFetchError(attempts)
 
 
 def fetch_file(page, home_page, source, now, root_dir):
-    status, body, method = _get(page, home_page, source["url"])
+    status, body, method, attempts = _get(page, home_page, source["url"])
     name = filename_for(source, body.decode("utf-8", "replace"), now)
-    return [save_file(root_dir, source["key"], name, body)], status, method
+    return ([save_file(root_dir, source["key"], name, body)],
+            status, method, attempts)
 
 
 def fetch_page(page, home_page, source, now, root_dir):
-    """月報入口頁：goto 頁面抓頁內 PDF，找不到存頁面本身。"""
-    status, html_bytes, method = _get(page, home_page, source["url"])
+    """月報入口頁：多方法拿到頁面後抓頁內 PDF，找不到存頁面本身。"""
+    status, html_bytes, method, attempts = _get(
+        page, home_page, source["url"])
     date7 = roc_date(now)
     hrefs = []
     for h in PDF_RE.findall(html_bytes.decode("utf-8", "replace")):
@@ -131,12 +271,13 @@ def fetch_page(page, home_page, source, now, root_dir):
             hrefs.append(full)
     if not hrefs:
         log.warning(f"{source['key']}：頁面裡沒找到 PDF 連結，改存頁面本身")
-        return [save_file(root_dir, source["key"], f"{date7}.html",
-                          html_bytes)], None, status, method
+        return ([save_file(root_dir, source["key"], f"{date7}.html",
+                           html_bytes)], None, status, method, attempts)
     files, errors = [], []
     for i, pdf_url in enumerate(hrefs[:MAX_PDFS_PER_PAGE]):
         try:
-            _, body, _ = _get(page, home_page, pdf_url)
+            _, body, pdf_method, _ = _get(page, home_page, pdf_url)
+            log.info(f"{source['key']} PDF {i + 1} 成功 via {pdf_method}")
         except Exception as e:
             errors.append(f"{type(e).__name__}: {e}")
             continue
@@ -144,22 +285,24 @@ def fetch_page(page, home_page, source, now, root_dir):
         files.append(save_file(root_dir, source["key"], name, body))
     if not files:
         raise RuntimeError("; ".join(errors))
-    return files, ("; ".join(errors) if errors else None), status, method
+    return (files, ("; ".join(errors) if errors else None),
+            status, method, attempts)
 
 
 def fetch_one(page, home_page, source, now, root_dir):
     """抓單一來源，回傳 manifest entry；失敗不拋例外。
 
-    entry 另記 http_status 與 method（goto／in-page-fetch），
-    403 等失敗照實記錄狀態碼。
+    entry 記 method（成功方法，全失敗為 None）、http_status
+    （成功狀態；全失敗為最後一個有狀態碼的方法）與 attempts
+    （每種方法的 http_status／error 摘要）。
     """
     t0 = time.time()
     try:
         if source.get("kind") == "page":
-            files, error, status, method = fetch_page(
+            files, error, status, method, attempts = fetch_page(
                 page, home_page, source, now, root_dir)
         else:
-            files, status, method = fetch_file(
+            files, status, method, attempts = fetch_file(
                 page, home_page, source, now, root_dir)
             error = None
         log.info(f"{source['key']} 成功 HTTP {status} via {method} "
@@ -168,18 +311,20 @@ def fetch_one(page, home_page, source, now, root_dir):
                   duration_secs=time.time() - t0)
         e["http_status"] = status
         e["method"] = method
+        e["attempts"] = attempts
         return e
-    except HttpError as e:
+    except Exception as e:
+        attempts = getattr(e, "attempts", [])
         log.error(f"{source['key']} 失敗：{e}")
         ent = entry(source["key"], "fail",
-                    error=f"{type(e).__name__}: {e}",
+                    error=f"{type(e).__name__}: {e}"[:1000],
                     duration_secs=time.time() - t0)
-        ent["http_status"] = e.status
+        ent["method"] = None
+        ent["http_status"] = next(
+            (a["http_status"] for a in reversed(attempts)
+             if a.get("http_status")), None)
+        ent["attempts"] = attempts
         return ent
-    except Exception as e:
-        log.error(f"{source['key']} 失敗：{e}")
-        return entry(source["key"], "fail", error=f"{type(e).__name__}: {e}",
-                     duration_secs=time.time() - t0)
 
 
 def run(group, root_dir):
@@ -190,7 +335,6 @@ def run(group, root_dir):
     selected = select("www-browser", group)
     entries = []
     warmup_status = None
-    browser_started = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=True,
@@ -215,13 +359,14 @@ def run(group, root_dir):
         entries = [fetch_one(page, home_page, s, now, root_dir)
                    for s in selected]
         browser.close()
-    browser_duration = round(time.time() - browser_started, 1)
-    log.info(f"瀏覽器單輪耗時 {browser_duration} 秒"
-             f"（always 組門檻：穩定 5 分鐘內）")
-    return write_manifest(root_dir, "www-browser", group, now, started,
-                          entries,
-                          extra={"browser_duration_secs": browser_duration,
-                                 "warmup_status": warmup_status})
+    total_duration = round(time.time() - started, 1)
+    log.info(f"整輪耗時 {total_duration} 秒（多方法依序嘗試；"
+             f"always 組門檻：穩定 5 分鐘內）")
+    return write_manifest(
+        root_dir, "www-browser", group, now, started, entries,
+        extra={"browser_duration_secs": total_duration,
+               "total_duration_secs": total_duration,
+               "warmup_status": warmup_status})
 
 
 if __name__ == "__main__":

@@ -8,8 +8,10 @@ GitHub 同步備援抓取（datacenter 接手，2026-12-23 研一所交辦）。
 **2026-12-23 依董事長指示改版**：不整包沿用舊程式，只保留
 25 檔清單、民國年檔名規則與分頻概念，抓取邏輯乾淨重寫；
 路線分工定案為 **service.taipower.com.tw 直連、
-www.taipower.com.tw 瀏覽器模擬（Playwright headless），
-www 不再直連探測**（直連已被 CloudFront 按 IP 擋，
+www.taipower.com.tw 瀏覽器模擬（Playwright headless）**；
+同日董事長再指示 www 改多方法並行嘗試（模擬器、直連、
+curl_cffi、替代主機名、http 明文都放下去跑，見下）
+（直連已被 CloudFront 按 IP 擋，
 舊兩 repo data/ 絕大多數為 0 位元組空檔，真正有內容的
 只有 service 的 region_power／region_flow）。
 
@@ -20,11 +22,22 @@ www 不再直連探測**（直連已被 CloudFront 按 IP 擋，
   - `service-direct`：直連抓 service 開放資料（目前
     region_power always、region_flow daily 兩檔），
     以 `group` 輸入分組（always／daily／all）。
-  - `www-browser`：瀏覽器模擬抓 www 23 檔，以 `group` 輸入
-    分組（always 即時 6 檔／hourly 前日曲線 3 檔／
-    daily 月報入口頁 8 檔／weekly 年度檔 6 檔／all）；
-    單輪耗時寫入 manifest／心跳 `browser_duration_secs`，
-    always 組先驗證耗時是否穩定 5 分鐘內，再決定觸發頻率。
+  - `www-browser`：www 23 檔多方法並行嘗試（2026-12-23
+    董事長指示：模擬器、直連、其他方法都放下去跑），以
+    `group` 輸入分組（always 即時 6 檔／hourly 前日曲線
+    3 檔／daily 月報入口頁 8 檔／weekly 年度檔 6 檔／all）。
+    每檔依序嘗試直到成功：①瀏覽器模擬真實導航（Playwright，
+    失敗退回頁面內 fetch）②requests 直連 ③curl_cffi
+    impersonate Chrome（TLS 指紋模擬，未安裝跳過記錄）
+    ④替代主機名同路徑直連（taipower.com.tw 無 www、
+    service.taipower.com.tw）⑤http:// 明文同路徑直連
+    （轉址記錄最終 URL）。不用 Cloudflare Worker、不用
+    proxy、不用密鑰；403 照實記錄。manifest entry 記成功
+    `method`、`http_status` 與 `attempts`（每種方法的狀態／
+    錯誤摘要），月報頁拿到頁面才抓 PDF（PDF 同走多方法）。
+    整輪耗時寫入 manifest／心跳 `total_duration_secs`
+    （保留 `browser_duration_secs` 同值相容），always 組
+    先驗證耗時是否穩定 5 分鐘內，再決定觸發頻率。
   - service＋月報組完整來源清單待研一所補，見 SERVICE_GROUP.md。
 - **落點 commit 回 repo**（2026-12-23 董事長定案：Box 為個人
   免費、沒有 Box 權杖，不走直上 Box）：抓完寫 repo 內

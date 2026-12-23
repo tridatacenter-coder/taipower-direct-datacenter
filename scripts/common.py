@@ -142,6 +142,8 @@ def write_manifest(root_dir, route, group, now, started, entries, extra=None):
     }
     if extra and "browser_duration_secs" in extra:
         heartbeat["browser_duration_secs"] = extra["browser_duration_secs"]
+    if extra and "total_duration_secs" in extra:
+        heartbeat["total_duration_secs"] = extra["total_duration_secs"]
     (heartbeat_dir / f"{route}-{group}.json").write_text(
         json.dumps(heartbeat, ensure_ascii=False, indent=2), encoding="utf-8")
     log.info(f"完成：成功 {counts['ok']} / 失敗 {counts['fail']}，"
