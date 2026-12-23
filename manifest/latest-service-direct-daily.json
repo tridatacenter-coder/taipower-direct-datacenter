@@ -1,0 +1,28 @@
+{
+  "run_id": "20261224-013044",
+  "route": "service-direct",
+  "group": "daily",
+  "started_at": "2026-12-24T01:30:44.286097+08:00",
+  "duration_secs": 4.9,
+  "counts": {
+    "ok": 1,
+    "skip": 0,
+    "fail": 0
+  },
+  "failures": [],
+  "entries": [
+    {
+      "key": "region_flow",
+      "status": "ok",
+      "files": [
+        {
+          "name": "1150501-1150731.json",
+          "bytes": 5270316,
+          "sha256": "bb0e1245a553aefa08bcccaf667899264bb4cabf634cb6b07e102fec39feb9ac"
+        }
+      ],
+      "error": null,
+      "duration_secs": 4.9
+    }
+  ]
+}
