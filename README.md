@@ -26,27 +26,33 @@ www 不再直連探測**（直連已被 CloudFront 按 IP 擋，
     單輪耗時寫入 manifest／心跳 `browser_duration_secs`，
     always 組先驗證耗時是否穩定 5 分鐘內，再決定觸發頻率。
   - service＋月報組完整來源清單待研一所補，見 SERVICE_GROUP.md。
-- **資料直上 Box，不 commit**：抓完寫本機暫存 `out/`，
-  `scripts/box_upload.py` 上傳公司 Box 交換區 `datacenter-github/`
-  （`data/<key>/`、`manifest/`、`heartbeat/`）。repo 只留程式碼。
+- **落點 commit 回 repo**（2026-12-23 董事長定案：Box 為個人
+  免費、沒有 Box 權杖，不走直上 Box）：抓完寫 repo 內
+  `data/<key>/`，workflow 以 github-actions[bot] commit+push 回
+  main（有變更才 commit；push 撞版 rebase 重試一次），
+  **datacenter 再定時把 repo 新資料同步到 Box
+  `datacenter-github/`**。公開資料、無密鑰，commit 無暴露問題；
+  代價是 repo 會隨資料長大（舊 repo 即此作法）。
+- **manifest／心跳覆寫最新**：每輪寫
+  `manifest/latest-<kind>-<group>.json`（逐項結果）與
+  `heartbeat/<kind>-<group>.json`（成功／失敗數、失敗清單、
+  耗時、www 組另含 `browser_duration_secs`），不逐輪新增檔案，
+  每輪 commit 的 git 歷史即完整歷史；檔名帶 group，
+  always／daily 等分組互不覆蓋。每日缺格盤點涵蓋此腿。
 - **逐項容錯**：每支來源獨立抓取，單項逾時／403／格式異常
-  只記錄、續抓其他項；成功項照常上傳不等失敗項；失敗清單寫入
-  manifest 與心跳，下一輪同分組自動重試。抓取全失敗也 exit 0，
-  結果看心跳，不寄失敗通知信。
-- **心跳**：每輪寫 `heartbeat/heartbeat_<run_id>_<group>.json`
-  （路線、成功／失敗數、失敗清單、耗時、上傳結果），
-  每日缺格盤點涵蓋此腿。
-- **上傳失敗**：job 失敗告警，本輪 `out/` 存 Actions artifact
-  保留 3 天，搬回驗證通過才刪 GitHub 端暫存。
+  只記錄、續抓其他項；成功項照常 commit 不等失敗項；失敗清單
+  寫入 manifest 與心跳，下一輪同分組自動重試。抓取全失敗也
+  exit 0，結果看心跳，不寄失敗通知信。
+- **commit／push 失敗**：job 失敗，本輪 `data/`、`manifest/`、
+  `heartbeat/` 存 Actions artifact 保留 3 天備查，供人工搬回，
+  避免本輪資料遺失；正常路徑不存 artifact。
 
-## Secrets（只放 Actions Secrets，不進程式碼）
+## Secrets
 
-| 名稱 | 用途 | 狀態 |
-|---|---|---|
-| `BOX_ACCESS_TOKEN` | Box 上傳認證 | **取得方式未定**：長期 token 會過期，正式上線前需定案（OAuth refresh／企業 JWT 應用），缺 token 時上傳如實失敗並保留 artifact |
-
-可選環境變數覆寫落點：`BOX_DATA_FOLDER_ID`、`BOX_HEARTBEAT_FOLDER_ID`、
-`BOX_MANIFEST_FOLDER_ID`（預設值在 `scripts/box_upload.py`）。
+無。抓取與 commit 都不需 Actions Secrets（commit 用 workflow
+內建 `GITHUB_TOKEN`，permissions `contents: write`）；沒有
+Box 權杖。唯一權杖是 cron-job.org 觸發用的 fine-grained
+token，只存 cron-job.org、不進程式碼（見下）。
 
 ## 排程（cron-job.org 觸發，不用 GitHub 內建 schedule）
 

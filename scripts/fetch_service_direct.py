@@ -9,8 +9,10 @@ service＋月報組完整清單待研一所補，見 SERVICE_GROUP.md）。
 逐項容錯：單項逾時／HTTP 錯誤只記錄、續抓其他項；403 不重試
 （同 IP 重試無用），其他錯誤重試 1 次。全失敗也 exit 0，
 結果看 manifest／心跳，不寄失敗通知信。
-輸出 out/data/<key>/<檔>＋out/manifest.json，由 box_upload.py 上 Box。
-不需環境變數、不需 token；密鑰只放 Actions Secrets。
+輸出 repo 內 data/<key>/<檔>、manifest/latest-<kind>-<group>.json
+與 heartbeat/<kind>-<group>.json，由 workflow commit 回 repo，
+datacenter 再定時同步 Box datacenter-github（無 Box 權杖）。
+不需環境變數、不需 token。
 """
 
 import argparse
@@ -39,7 +41,7 @@ HEADERS = {
 }
 
 
-def fetch_one(source, now, out_dir):
+def fetch_one(source, now, root_dir):
     """抓單一來源，回傳 manifest entry；失敗不拋例外。"""
     t0 = time.time()
     timeout = 60 if source["key"] == "region_flow" else 30
@@ -50,7 +52,7 @@ def fetch_one(source, now, out_dir):
                                 timeout=timeout)
             resp.raise_for_status()
             name = filename_for(source, resp.text, now)
-            f = save_file(out_dir, source["key"], name, resp.content)
+            f = save_file(root_dir, source["key"], name, resp.content)
             log.info(f"{source['key']} 成功 {len(resp.content)} bytes")
             return entry(source["key"], "ok", files=[f],
                          duration_secs=time.time() - t0)
@@ -68,12 +70,12 @@ def fetch_one(source, now, out_dir):
                  duration_secs=time.time() - t0)
 
 
-def run(group, out_dir):
+def run(group, root_dir):
     now = datetime.now(TAIPEI)
     started = time.time()
     selected = select("service-direct", group)
-    entries = [fetch_one(s, now, out_dir) for s in selected]
-    return write_manifest(out_dir, "service-direct", group, now, started,
+    entries = [fetch_one(s, now, root_dir) for s in selected]
+    return write_manifest(root_dir, "service-direct", group, now, started,
                           entries)
 
 
@@ -81,7 +83,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="always",
                     choices=["always", "daily", "all"])
-    ap.add_argument("--out", default="out")
+    ap.add_argument("--root", default=".",
+                    help="repo 根目錄（data/manifest/heartbeat 落點）")
     args = ap.parse_args()
-    run(args.group, Path(args.out))
+    run(args.group, Path(args.root))
     sys.exit(0)

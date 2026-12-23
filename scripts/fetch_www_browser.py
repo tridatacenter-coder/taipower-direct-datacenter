@@ -15,7 +15,9 @@ daily（月報入口頁 8 檔）／weekly（年度 reserve 6 檔）／all。
 單輪耗時（瀏覽器啟動＋暖機＋抓取）寫入 manifest 的
 browser_duration_secs 並經心跳回報；always 組先驗證耗時是否
 穩定 5 分鐘內，再決定觸發頻率。
-輸出 out/data/<key>/<檔>＋out/manifest.json，由 box_upload.py 上 Box。
+輸出 repo 內 data/<key>/<檔>、manifest/latest-<kind>-<group>.json
+與 heartbeat/<kind>-<group>.json，由 workflow commit 回 repo，
+datacenter 再定時同步 Box datacenter-github（無 Box 權杖）。
 """
 
 import argparse
@@ -53,13 +55,13 @@ def _get(context, url, timeout_ms=60000):
     return body
 
 
-def fetch_file(context, source, now, out_dir):
+def fetch_file(context, source, now, root_dir):
     body = _get(context, source["url"])
     name = filename_for(source, body.decode("utf-8", "replace"), now)
-    return [save_file(out_dir, source["key"], name, body)]
+    return [save_file(root_dir, source["key"], name, body)]
 
 
-def fetch_page(context, source, now, out_dir):
+def fetch_page(context, source, now, root_dir):
     """月報入口頁：抓頁內 PDF，找不到存頁面本身。"""
     html_bytes = _get(context, source["url"])
     date7 = roc_date(now)
@@ -70,7 +72,7 @@ def fetch_page(context, source, now, out_dir):
             hrefs.append(full)
     if not hrefs:
         log.warning(f"{source['key']}：頁面裡沒找到 PDF 連結，改存頁面本身")
-        return [save_file(out_dir, source["key"], f"{date7}.html",
+        return [save_file(root_dir, source["key"], f"{date7}.html",
                           html_bytes)], None
     files, errors = [], []
     for i, pdf_url in enumerate(hrefs[:MAX_PDFS_PER_PAGE]):
@@ -80,20 +82,20 @@ def fetch_page(context, source, now, out_dir):
             errors.append(f"{type(e).__name__}: {e}")
             continue
         name = f"{date7}.pdf" if len(hrefs) == 1 else f"{date7}_{i + 1}.pdf"
-        files.append(save_file(out_dir, source["key"], name, body))
+        files.append(save_file(root_dir, source["key"], name, body))
     if not files:
         raise RuntimeError("; ".join(errors))
     return files, ("; ".join(errors) if errors else None)
 
 
-def fetch_one(context, source, now, out_dir):
+def fetch_one(context, source, now, root_dir):
     """抓單一來源，回傳 manifest entry；失敗不拋例外。"""
     t0 = time.time()
     try:
         if source.get("kind") == "page":
-            files, error = fetch_page(context, source, now, out_dir)
+            files, error = fetch_page(context, source, now, root_dir)
         else:
-            files, error = fetch_file(context, source, now, out_dir), None
+            files, error = fetch_file(context, source, now, root_dir), None
         log.info(f"{source['key']} 成功 {sum(f['bytes'] for f in files)} bytes")
         return entry(source["key"], "ok", files=files, error=error,
                      duration_secs=time.time() - t0)
@@ -103,7 +105,7 @@ def fetch_one(context, source, now, out_dir):
                      duration_secs=time.time() - t0)
 
 
-def run(group, out_dir):
+def run(group, root_dir):
     from playwright.sync_api import sync_playwright
 
     now = datetime.now(TAIPEI)
@@ -121,12 +123,12 @@ def run(group, out_dir):
             log.info(f"暖機頁載入完成：{page.title()!r}")
         except Exception as e:
             log.warning(f"暖機頁載入失敗（續抓資料檔）：{type(e).__name__}: {e}")
-        entries = [fetch_one(context, s, now, out_dir) for s in selected]
+        entries = [fetch_one(context, s, now, root_dir) for s in selected]
         browser.close()
     browser_duration = round(time.time() - browser_started, 1)
     log.info(f"瀏覽器單輪耗時 {browser_duration} 秒"
              f"（always 組門檻：穩定 5 分鐘內）")
-    return write_manifest(out_dir, "www-browser", group, now, started,
+    return write_manifest(root_dir, "www-browser", group, now, started,
                           entries,
                           extra={"browser_duration_secs": browser_duration})
 
@@ -135,7 +137,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="always",
                     choices=["always", "hourly", "daily", "weekly", "all"])
-    ap.add_argument("--out", default="out")
+    ap.add_argument("--root", default=".",
+                    help="repo 根目錄（data/manifest/heartbeat 落點）")
     args = ap.parse_args()
-    run(args.group, Path(args.out))
+    run(args.group, Path(args.root))
     sys.exit(0)

@@ -13,8 +13,10 @@ service＋月報組的完整來源清單待研一所確認後補給，清單到�
    route 填 `service-direct`，group 依清單頻率
    （always／hourly／daily／weekly；service-direct workflow
    的 group 選項屆時同步擴充）。
-2. 資料落點同 datacenter-github/data/<key>/，心跳 kind 用
-   service-direct，不需新 workflow（除非清單要求獨立排程）。
+2. 資料落點同 repo 內 data/<key>/（workflow commit 回 repo，
+   datacenter 再定時同步 Box datacenter-github，無 Box 權杖），
+   心跳 kind 用 service-direct，不需新 workflow
+   （除非清單要求獨立排程）。
 3. 月報若屬 www 入口頁，route 填 `www-browser`、kind 填 `page`。
 
 CODiS、24tw.de 不搬（交辦明定）。

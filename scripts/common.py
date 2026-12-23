@@ -1,11 +1,21 @@
-"""common.py — 兩條路線共用：民國年檔名、存檔、manifest。
+"""common.py — 兩條路線共用：民國年檔名、存檔、manifest、心跳。
 
-輸出約定（box_upload.py 依此上傳）：
-  out/data/<key>/<檔名>   抓到的資料檔
-  out/manifest.json       本輪逐項結果（ok/fail、檔名、位元組、
-                          sha256、失敗原因、耗時）
+落點（2026-12-23 董事長定案）：Box 為個人免費、沒有 Box 權杖，
+資料直接 commit 回本 repo，datacenter 再定時同步到 Box
+datacenter-github。輸出約定（repo 根目錄下）：
+  data/<key>/<檔名>                    抓到的資料檔
+  manifest/latest-<kind>-<group>.json  本輪逐項結果（ok/fail、
+                                       檔名、位元組、sha256、
+                                       失敗原因、耗時），覆寫最新
+  heartbeat/<kind>-<group>.json        本輪心跳（成功／失敗數、
+                                       失敗清單、耗時、
+                                       browser_duration_secs），
+                                       覆寫最新
+manifest／心跳只覆寫最新版、不逐輪新增檔案：每輪 commit 的 git
+歷史即完整歷史紀錄，避免 repo 檔案數無限膨脹；檔名帶 group，
+always／daily 等分組互不覆蓋、平行跑也不撞檔。
 逐項容錯：單項失敗只記錄在 manifest，續抓其他項；成功項照常
-上傳不等失敗項；失敗清單進 manifest 與心跳，下一輪同分組重試。
+commit 不等失敗項；失敗清單進 manifest 與心跳，下一輪同分組重試。
 """
 
 import hashlib
@@ -74,10 +84,12 @@ def roc_date(now):
     return _roc(now.year, f"{now.month:02d}", f"{now.day:02d}")
 
 
-# ── 存檔與 manifest ──────────────────────────────────────────────────
+# ── 存檔與 manifest／心跳 ────────────────────────────────────────────
 
-def save_file(out_dir, key, name, data):
-    d = Path(out_dir) / "data" / key
+def save_file(root_dir, key, name, data):
+    """存到 repo 內 data/<key>/<name>；同名同內容寫入不產生 git 變更，
+    同名不同內容覆寫，舊版留在 git 歷史。"""
+    d = Path(root_dir) / "data" / key
     d.mkdir(parents=True, exist_ok=True)
     (d / name).write_bytes(data)
     return {"name": name, "bytes": len(data),
@@ -91,7 +103,9 @@ def entry(key, status, files=None, error=None, duration_secs=None):
     return e
 
 
-def write_manifest(out_dir, route, group, now, started, entries, extra=None):
+def write_manifest(root_dir, route, group, now, started, entries, extra=None):
+    """寫 manifest/latest-<kind>-<group>.json 與
+    heartbeat/<kind>-<group>.json（皆覆寫最新，歷史在 git 紀錄）。"""
     entries = sorted(entries, key=lambda e: e["key"])
     counts = {"ok": 0, "skip": 0, "fail": 0}
     for e in entries:
@@ -108,10 +122,28 @@ def write_manifest(out_dir, route, group, now, started, entries, extra=None):
     }
     if extra:
         manifest.update(extra)
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "manifest.json").write_text(
+    root_dir = Path(root_dir)
+    manifest_dir = root_dir / "manifest"
+    heartbeat_dir = root_dir / "heartbeat"
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    heartbeat_dir.mkdir(parents=True, exist_ok=True)
+    manifest_name = f"latest-{route}-{group}.json"
+    (manifest_dir / manifest_name).write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    heartbeat = {
+        "run_id": manifest["run_id"],
+        "route": route,
+        "group": group,
+        "started_at": manifest["started_at"],
+        "duration_secs": manifest["duration_secs"],
+        "counts": counts,
+        "failures": manifest["failures"],
+        "manifest": f"manifest/{manifest_name}",
+    }
+    if extra and "browser_duration_secs" in extra:
+        heartbeat["browser_duration_secs"] = extra["browser_duration_secs"]
+    (heartbeat_dir / f"{route}-{group}.json").write_text(
+        json.dumps(heartbeat, ensure_ascii=False, indent=2), encoding="utf-8")
     log.info(f"完成：成功 {counts['ok']} / 失敗 {counts['fail']}，"
              f"耗時 {manifest['duration_secs']} 秒")
     return manifest

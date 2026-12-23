@@ -49,5 +49,7 @@ opendata = `https://service.taipower.com.tw/data/opendata/apply/file/<dataset>/0
 | reserve2020–reserve2025 | d006/reserveYYYY.csv | 瀏覽器 | 歷年備轉容量（6 檔） |
 
 合計直連 2 檔＋瀏覽器 23 檔＝25 檔。
+落點：repo 內 `data/<key>/`，workflow commit 回 repo，
+datacenter 再定時同步 Box `datacenter-github/`（無 Box 權杖）。
 檔名規則保留民國年（即時檔 11 碼、日期檔 7 碼、region_flow
 起訖日期、weekly 原始檔名），實作在 `scripts/common.py`。
