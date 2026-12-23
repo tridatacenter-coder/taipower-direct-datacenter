@@ -1,9 +1,9 @@
 {
-  "run_id": "20261223-182121",
+  "run_id": "20261223-192054",
   "route": "www-browser",
   "group": "hourly",
-  "started_at": "2026-12-23T18:21:21.525073+08:00",
-  "duration_secs": 8.8,
+  "started_at": "2026-12-23T19:20:54.459071+08:00",
+  "duration_secs": 20.4,
   "counts": {
     "ok": 0,
     "skip": 0,
@@ -15,6 +15,6 @@
     "reserve"
   ],
   "manifest": "manifest/latest-www-browser-hourly.json",
-  "browser_duration_secs": 8.8,
-  "total_duration_secs": 8.8
+  "browser_duration_secs": 20.4,
+  "total_duration_secs": 20.4
 }
