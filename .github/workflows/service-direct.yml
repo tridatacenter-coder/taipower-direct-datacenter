@@ -3,6 +3,9 @@ name: service direct fetch
 # service.taipower.com.tw 直連組（region_power／region_flow）。
 # 排程不用 GitHub 內建 schedule，由 cron-job.org 觸發 workflow_dispatch，
 # 以 group 輸入分組：always 即時檔、daily 每日檔、all 全部。
+# 落點（2026-12-23 董事長定案）：Box 為個人免費、沒有 Box 權杖，
+# 資料 commit 回本 repo（data/、manifest/、heartbeat/），
+# datacenter 再定時同步 Box datacenter-github。
 on:
   workflow_dispatch:
     inputs:
@@ -13,20 +16,22 @@ on:
         type: choice
         options: [always, daily, all]
 
+# 同一分組不平行跑；不同分組／路線平行時靠 commit 步驟 rebase 重試防撞
 concurrency:
   group: service-direct-${{ inputs.group }}
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # fetch-depth 0：push 撞版時要能 rebase 到最新 main
       - uses: actions/checkout@v4
-        with: { fetch-depth: 1 }
+        with: { fetch-depth: 0 }
 
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: "pip" }
@@ -34,18 +39,35 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Fetch (service direct, per-item fault tolerant)
-        run: python scripts/fetch_service_direct.py --group "${{ inputs.group }}" --out out
+        run: python scripts/fetch_service_direct.py --group "${{ inputs.group }}" --root .
 
-      - name: Upload to Box + heartbeat
-        env:
-          BOX_ACCESS_TOKEN: ${{ secrets.BOX_ACCESS_TOKEN }}
-        run: python scripts/box_upload.py --out out --kind service-direct
+      - name: Commit data back to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p data manifest heartbeat
+          git add -A -- data manifest heartbeat
+          if git diff --cached --quiet; then
+            echo "本輪無變更，不 commit"
+            exit 0
+          fi
+          git commit -m "data: service-direct ${{ inputs.group }} run ${{ github.run_id }}"
+          if ! git push; then
+            echo "push 失敗（可能與另一路線撞版），rebase 後重試一次"
+            git pull --rebase origin main
+            git push
+          fi
 
-      # Box 上傳失敗（或缺 token）時保留本輪資料與 manifest／心跳，短保留供搬回驗證
-      - name: Keep artifact on upload failure
+      # commit／push 最終失敗時保留本輪成果 artifact 3 天備查，
+      # 供人工搬回，避免本輪資料遺失；正常路徑不存 artifact
+      - name: Keep artifact on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: service-direct-${{ inputs.group }}-${{ github.run_id }}
-          path: out/
+          path: |
+            data/
+            manifest/
+            heartbeat/
           retention-days: 3
+          if-no-files-found: ignore
