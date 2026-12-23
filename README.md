@@ -1,0 +1,1 @@
+# taipower-direct-datacenter
