@@ -1,24 +1,28 @@
 {
-  "run_id": "20261226-231030",
+  "run_id": "20261226-232035",
   "route": "service-direct",
   "group": "always",
-  "started_at": "2026-12-26T23:10:30.650750+08:00",
-  "duration_secs": 23.9,
+  "started_at": "2026-12-26T23:20:35.264763+08:00",
+  "duration_secs": 0.9,
   "counts": {
-    "ok": 0,
+    "ok": 1,
     "skip": 0,
-    "fail": 1
+    "fail": 0
   },
-  "failures": [
-    "region_power"
-  ],
+  "failures": [],
   "entries": [
     {
       "key": "region_power",
-      "status": "fail",
-      "files": [],
-      "error": "ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read timed out. (read timeout=10)",
-      "duration_secs": 23.9
+      "status": "ok",
+      "files": [
+        {
+          "name": "11512262320.csv",
+          "bytes": 197,
+          "sha256": "cad4d44ea9c2db5c2277e9e8cfec35818c29ef22a7422edc76f1aef50e96e683"
+        }
+      ],
+      "error": null,
+      "duration_secs": 0.9
     }
   ]
 }
