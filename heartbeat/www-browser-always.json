@@ -1,9 +1,9 @@
 {
-  "run_id": "20261226-202615",
+  "run_id": "20261226-203540",
   "route": "www-browser",
   "group": "always",
-  "started_at": "2026-12-26T20:26:15.307597+08:00",
-  "duration_secs": 24.4,
+  "started_at": "2026-12-26T20:35:40.985347+08:00",
+  "duration_secs": 35.1,
   "counts": {
     "ok": 0,
     "skip": 0,
@@ -18,6 +18,6 @@
     "loadpara_txt"
   ],
   "manifest": "manifest/latest-www-browser-always.json",
-  "browser_duration_secs": 24.4,
-  "total_duration_secs": 24.4
+  "browser_duration_secs": 35.1,
+  "total_duration_secs": 35.1
 }
