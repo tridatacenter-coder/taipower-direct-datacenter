@@ -1,9 +1,9 @@
 {
-  "run_id": "20261226-144037",
+  "run_id": "20261226-145034",
   "route": "service-direct",
   "group": "always",
-  "started_at": "2026-12-26T14:40:37.033147+08:00",
-  "duration_secs": 24.6,
+  "started_at": "2026-12-26T14:50:34.504048+08:00",
+  "duration_secs": 23.9,
   "counts": {
     "ok": 0,
     "skip": 0,
@@ -18,7 +18,7 @@
       "status": "fail",
       "files": [],
       "error": "ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read timed out. (read timeout=10)",
-      "duration_secs": 24.6
+      "duration_secs": 23.9
     }
   ]
 }
