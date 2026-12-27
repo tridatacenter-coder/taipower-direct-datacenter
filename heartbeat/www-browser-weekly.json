@@ -1,0 +1,23 @@
+{
+  "run_id": "20261228-020107",
+  "route": "www-browser",
+  "group": "weekly",
+  "started_at": "2026-12-28T02:01:07.628844+08:00",
+  "duration_secs": 64.4,
+  "counts": {
+    "ok": 0,
+    "skip": 0,
+    "fail": 6
+  },
+  "failures": [
+    "reserve2020",
+    "reserve2021",
+    "reserve2022",
+    "reserve2023",
+    "reserve2024",
+    "reserve2025"
+  ],
+  "manifest": "manifest/latest-www-browser-weekly.json",
+  "browser_duration_secs": 64.4,
+  "total_duration_secs": 64.4
+}
