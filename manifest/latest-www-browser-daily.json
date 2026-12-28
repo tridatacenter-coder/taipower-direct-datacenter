@@ -1,9 +1,9 @@
 {
-  "run_id": "20261228-014101",
+  "run_id": "20261229-014057",
   "route": "www-browser",
   "group": "daily",
-  "started_at": "2026-12-28T01:41:01.157192+08:00",
-  "duration_secs": 52.8,
+  "started_at": "2026-12-29T01:40:57.358535+08:00",
+  "duration_secs": 41.1,
   "counts": {
     "ok": 0,
     "skip": 0,
@@ -25,7 +25,7 @@
       "status": "fail",
       "files": [],
       "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=HTTP 404; http=HTTP 403",
-      "duration_secs": 1.9,
+      "duration_secs": 2.5,
       "method": null,
       "http_status": 403,
       "attempts": [
@@ -45,7 +45,7 @@
           "method": "direct",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.2
+          "duration_secs": 0.3
         },
         {
           "method": "curl-cffi",
@@ -63,13 +63,13 @@
           "method": "alt-host-service",
           "http_status": 404,
           "error": "HTTP 404: b'\\xef\\xbb\\xbf<!DOCTYPE html>\\r\\n<html lang=\"zh-Hant-TW\">\\r\\n<head>\\r\\n  <meta charset=\"UTF-8\">\\r\\n  <title>\\xe5\\x8f\\xb0\\xe7\\x81\\xa3\\xe9\\x9b\\xbb\\xe5\\x8a\\x9b\\xe5\\x85\\xac\\xe5\\x8f\\xb8</title>\\r\\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/index.css\">\\r\\n</head>\\r\\n<body>\\r\\n<h1><'",
-          "duration_secs": 0.6
+          "duration_secs": 0.9
         },
         {
           "method": "http",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.3,
+          "duration_secs": 0.5,
           "note": "redirect [301] -> https://www.taipower.com.tw/2289/2363/48864/51157/normalPost"
         }
       ]
@@ -78,8 +78,8 @@
       "key": "monthly_u041",
       "status": "fail",
       "files": [],
-      "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=HTTP 404; http=HTTP 403",
-      "duration_secs": 1.3,
+      "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read; http=HTTP 403",
+      "duration_secs": 11.4,
       "method": null,
       "http_status": 403,
       "attempts": [
@@ -99,31 +99,31 @@
           "method": "direct",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.2
+          "duration_secs": 0.0
         },
         {
           "method": "curl-cffi",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.2
+          "duration_secs": 0.3
         },
         {
           "method": "alt-host-no-www",
           "http_status": null,
           "error": "ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retries exceeded with url: /2289/2363/2367/2372/10314/normalPost (Caused by NameResolutionError(\"HTTPSConnection(host='taipower.com.tw', port=443): Failed to resolve 'taipower.com.tw' ([Errno -5] No address associated with h",
-          "duration_secs": 0.1
+          "duration_secs": 0.3
         },
         {
           "method": "alt-host-service",
-          "http_status": 404,
-          "error": "HTTP 404: b'\\xef\\xbb\\xbf<!DOCTYPE html>\\r\\n<html lang=\"zh-Hant-TW\">\\r\\n<head>\\r\\n  <meta charset=\"UTF-8\">\\r\\n  <title>\\xe5\\x8f\\xb0\\xe7\\x81\\xa3\\xe9\\x9b\\xbb\\xe5\\x8a\\x9b\\xe5\\x85\\xac\\xe5\\x8f\\xb8</title>\\r\\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/index.css\">\\r\\n</head>\\r\\n<body>\\r\\n<h1><'",
-          "duration_secs": 0.6
+          "http_status": null,
+          "error": "ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read timed out. (read timeout=10)",
+          "duration_secs": 10.5
         },
         {
           "method": "http",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.2,
+          "duration_secs": 0.3,
           "note": "redirect [301] -> https://www.taipower.com.tw/2289/2363/2367/2372/10314/normalPost"
         }
       ]
@@ -132,8 +132,8 @@
       "key": "monthly_u042",
       "status": "fail",
       "files": [],
-      "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read; http=HTTP 403",
-      "duration_secs": 11.6,
+      "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=HTTP 404; http=HTTP 403",
+      "duration_secs": 1.8,
       "method": null,
       "http_status": 403,
       "attempts": [
@@ -153,7 +153,7 @@
           "method": "direct",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0
+          "duration_secs": 0.2
         },
         {
           "method": "curl-cffi",
@@ -165,19 +165,19 @@
           "method": "alt-host-no-www",
           "http_status": null,
           "error": "ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retries exceeded with url: /2289/2363/2367/2372/10317/normalPost (Caused by NameResolutionError(\"HTTPSConnection(host='taipower.com.tw', port=443): Failed to resolve 'taipower.com.tw' ([Errno -5] No address associated with h",
-          "duration_secs": 0.2
+          "duration_secs": 0.3
         },
         {
           "method": "alt-host-service",
-          "http_status": null,
-          "error": "ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read timed out. (read timeout=10)",
-          "duration_secs": 11.2
+          "http_status": 404,
+          "error": "HTTP 404: b'\\xef\\xbb\\xbf<!DOCTYPE html>\\r\\n<html lang=\"zh-Hant-TW\">\\r\\n<head>\\r\\n  <meta charset=\"UTF-8\">\\r\\n  <title>\\xe5\\x8f\\xb0\\xe7\\x81\\xa3\\xe9\\x9b\\xbb\\xe5\\x8a\\x9b\\xe5\\x85\\xac\\xe5\\x8f\\xb8</title>\\r\\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/index.css\">\\r\\n</head>\\r\\n<body>\\r\\n<h1><'",
+          "duration_secs": 0.8
         },
         {
           "method": "http",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0,
+          "duration_secs": 0.2,
           "note": "redirect [301] -> https://www.taipower.com.tw/2289/2363/2367/2372/10317/normalPost"
         }
       ]
@@ -186,8 +186,8 @@
       "key": "monthly_u043",
       "status": "fail",
       "files": [],
-      "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read; http=HTTP 403",
-      "duration_secs": 10.7,
+      "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=HTTP 404; http=HTTP 403",
+      "duration_secs": 1.6,
       "method": null,
       "http_status": 403,
       "attempts": [
@@ -207,7 +207,7 @@
           "method": "direct",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0
+          "duration_secs": 0.3
         },
         {
           "method": "curl-cffi",
@@ -223,15 +223,15 @@
         },
         {
           "method": "alt-host-service",
-          "http_status": null,
-          "error": "ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read timed out. (read timeout=10)",
-          "duration_secs": 10.3
+          "http_status": 404,
+          "error": "HTTP 404: b'\\xef\\xbb\\xbf<!DOCTYPE html>\\r\\n<html lang=\"zh-Hant-TW\">\\r\\n<head>\\r\\n  <meta charset=\"UTF-8\">\\r\\n  <title>\\xe5\\x8f\\xb0\\xe7\\x81\\xa3\\xe9\\x9b\\xbb\\xe5\\x8a\\x9b\\xe5\\x85\\xac\\xe5\\x8f\\xb8</title>\\r\\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/index.css\">\\r\\n</head>\\r\\n<body>\\r\\n<h1><'",
+          "duration_secs": 0.6
         },
         {
           "method": "http",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.2,
+          "duration_secs": 0.5,
           "note": "redirect [301] -> https://www.taipower.com.tw/2289/2345/50429/54971/57487/normalPost"
         }
       ]
@@ -241,7 +241,7 @@
       "status": "fail",
       "files": [],
       "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read; http=HTTP 403",
-      "duration_secs": 10.8,
+      "duration_secs": 12.0,
       "method": null,
       "http_status": 403,
       "attempts": [
@@ -261,31 +261,31 @@
           "method": "direct",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0
+          "duration_secs": 0.5
         },
         {
           "method": "curl-cffi",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.2
+          "duration_secs": 0.3
         },
         {
           "method": "alt-host-no-www",
           "http_status": null,
           "error": "ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retries exceeded with url: /2289/2345/50429/54971/57690/ (Caused by NameResolutionError(\"HTTPSConnection(host='taipower.com.tw', port=443): Failed to resolve 'taipower.com.tw' ([Errno -5] No address associated with hostname)",
-          "duration_secs": 0.2
+          "duration_secs": 0.3
         },
         {
           "method": "alt-host-service",
           "http_status": null,
           "error": "ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read timed out. (read timeout=10)",
-          "duration_secs": 10.3
+          "duration_secs": 10.6
         },
         {
           "method": "http",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0,
+          "duration_secs": 0.3,
           "note": "redirect [301] -> https://www.taipower.com.tw/2289/2345/50429/54971/57690/"
         }
       ]
@@ -294,8 +294,8 @@
       "key": "monthly_u045",
       "status": "fail",
       "files": [],
-      "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read; http=HTTP 403",
-      "duration_secs": 10.5,
+      "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=HTTP 404; http=HTTP 403",
+      "duration_secs": 3.8,
       "method": null,
       "http_status": 403,
       "attempts": [
@@ -315,7 +315,7 @@
           "method": "direct",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0
+          "duration_secs": 2.6
         },
         {
           "method": "curl-cffi",
@@ -327,13 +327,13 @@
           "method": "alt-host-no-www",
           "http_status": null,
           "error": "ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retries exceeded with url: /2289/2345/50429/54971/57491/normalPost (Caused by NameResolutionError(\"HTTPSConnection(host='taipower.com.tw', port=443): Failed to resolve 'taipower.com.tw' ([Errno -5] No address associated with",
-          "duration_secs": 0.1
+          "duration_secs": 0.3
         },
         {
           "method": "alt-host-service",
-          "http_status": null,
-          "error": "ReadTimeout: HTTPSConnectionPool(host='service.taipower.com.tw', port=443): Read timed out. (read timeout=10)",
-          "duration_secs": 10.3
+          "http_status": 404,
+          "error": "HTTP 404: b'\\xef\\xbb\\xbf<!DOCTYPE html>\\r\\n<html lang=\"zh-Hant-TW\">\\r\\n<head>\\r\\n  <meta charset=\"UTF-8\">\\r\\n  <title>\\xe5\\x8f\\xb0\\xe7\\x81\\xa3\\xe9\\x9b\\xbb\\xe5\\x8a\\x9b\\xe5\\x85\\xac\\xe5\\x8f\\xb8</title>\\r\\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/index.css\">\\r\\n</head>\\r\\n<body>\\r\\n<h1><'",
+          "duration_secs": 0.8
         },
         {
           "method": "http",
@@ -349,7 +349,7 @@
       "status": "fail",
       "files": [],
       "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=HTTP 404; http=HTTP 403",
-      "duration_secs": 0.8,
+      "duration_secs": 1.8,
       "method": null,
       "http_status": 403,
       "attempts": [
@@ -369,7 +369,7 @@
           "method": "direct",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0
+          "duration_secs": 0.3
         },
         {
           "method": "curl-cffi",
@@ -381,19 +381,19 @@
           "method": "alt-host-no-www",
           "http_status": null,
           "error": "ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retries exceeded with url: /2289/2345/50429/54971/57668/normalPost (Caused by NameResolutionError(\"HTTPSConnection(host='taipower.com.tw', port=443): Failed to resolve 'taipower.com.tw' ([Errno -5] No address associated with",
-          "duration_secs": 0.1
+          "duration_secs": 0.2
         },
         {
           "method": "alt-host-service",
           "http_status": 404,
           "error": "HTTP 404: b'\\xef\\xbb\\xbf<!DOCTYPE html>\\r\\n<html lang=\"zh-Hant-TW\">\\r\\n<head>\\r\\n  <meta charset=\"UTF-8\">\\r\\n  <title>\\xe5\\x8f\\xb0\\xe7\\x81\\xa3\\xe9\\x9b\\xbb\\xe5\\x8a\\x9b\\xe5\\x85\\xac\\xe5\\x8f\\xb8</title>\\r\\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/index.css\">\\r\\n</head>\\r\\n<body>\\r\\n<h1><'",
-          "duration_secs": 0.6
+          "duration_secs": 0.8
         },
         {
           "method": "http",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0,
+          "duration_secs": 0.5,
           "note": "redirect [301] -> https://www.taipower.com.tw/2289/2345/50429/54971/57668/normalPost"
         }
       ]
@@ -403,7 +403,7 @@
       "status": "fail",
       "files": [],
       "error": "MultiFetchError: 全部方法失敗：browser-goto=HTTP 403; browser-in-page-fetch=HTTP 403; direct=HTTP 403; curl-cffi=HTTP 403; alt-host-no-www=ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retr; alt-host-service=HTTP 404; http=HTTP 403",
-      "duration_secs": 0.8,
+      "duration_secs": 1.7,
       "method": null,
       "http_status": 403,
       "attempts": [
@@ -423,37 +423,37 @@
           "method": "direct",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0
+          "duration_secs": 0.3
         },
         {
           "method": "curl-cffi",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.2
+          "duration_secs": 0.1
         },
         {
           "method": "alt-host-no-www",
           "http_status": null,
           "error": "ConnectionError: HTTPSConnectionPool(host='taipower.com.tw', port=443): Max retries exceeded with url: /2289/2345/50429/54971/57487/ (Caused by NameResolutionError(\"HTTPSConnection(host='taipower.com.tw', port=443): Failed to resolve 'taipower.com.tw' ([Errno -5] No address associated with hostname)",
-          "duration_secs": 0.1
+          "duration_secs": 0.2
         },
         {
           "method": "alt-host-service",
           "http_status": 404,
           "error": "HTTP 404: b'\\xef\\xbb\\xbf<!DOCTYPE html>\\r\\n<html lang=\"zh-Hant-TW\">\\r\\n<head>\\r\\n  <meta charset=\"UTF-8\">\\r\\n  <title>\\xe5\\x8f\\xb0\\xe7\\x81\\xa3\\xe9\\x9b\\xbb\\xe5\\x8a\\x9b\\xe5\\x85\\xac\\xe5\\x8f\\xb8</title>\\r\\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"/index.css\">\\r\\n</head>\\r\\n<body>\\r\\n<h1><'",
-          "duration_secs": 0.4
+          "duration_secs": 0.8
         },
         {
           "method": "http",
           "http_status": 403,
           "error": "HTTP 403: b'<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\\n<TITLE>ERROR'",
-          "duration_secs": 0.0,
+          "duration_secs": 0.3,
           "note": "redirect [301] -> https://www.taipower.com.tw/2289/2345/50429/54971/57487/"
         }
       ]
     }
   ],
-  "browser_duration_secs": 52.8,
-  "total_duration_secs": 52.8,
+  "browser_duration_secs": 41.1,
+  "total_duration_secs": 41.1,
   "warmup_status": 403
 }
