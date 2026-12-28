@@ -1,14 +1,16 @@
 {
-  "run_id": "20261228-150049",
+  "run_id": "20261228-151037",
   "route": "service-direct",
   "group": "always",
-  "started_at": "2026-12-28T15:00:49.066853+08:00",
-  "duration_secs": 14.2,
+  "started_at": "2026-12-28T15:10:37.481909+08:00",
+  "duration_secs": 23.7,
   "counts": {
-    "ok": 1,
+    "ok": 0,
     "skip": 0,
-    "fail": 0
+    "fail": 1
   },
-  "failures": [],
+  "failures": [
+    "region_power"
+  ],
   "manifest": "manifest/latest-service-direct-always.json"
 }
