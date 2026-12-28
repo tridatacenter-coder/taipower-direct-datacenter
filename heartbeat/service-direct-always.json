@@ -1,9 +1,9 @@
 {
-  "run_id": "20261228-093041",
+  "run_id": "20261228-094032",
   "route": "service-direct",
   "group": "always",
-  "started_at": "2026-12-28T09:30:41.869975+08:00",
-  "duration_secs": 1.1,
+  "started_at": "2026-12-28T09:40:32.443378+08:00",
+  "duration_secs": 15.7,
   "counts": {
     "ok": 1,
     "skip": 0,
