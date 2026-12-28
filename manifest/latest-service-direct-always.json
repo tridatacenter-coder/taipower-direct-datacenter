@@ -1,9 +1,9 @@
 {
-  "run_id": "20261229-035034",
+  "run_id": "20261229-040111",
   "route": "service-direct",
   "group": "always",
-  "started_at": "2026-12-29T03:50:34.831337+08:00",
-  "duration_secs": 13.9,
+  "started_at": "2026-12-29T04:01:11.104189+08:00",
+  "duration_secs": 14.4,
   "counts": {
     "ok": 1,
     "skip": 0,
@@ -16,13 +16,13 @@
       "status": "ok",
       "files": [
         {
-          "name": "11512290350.csv",
+          "name": "11512290401.csv",
           "bytes": 196,
-          "sha256": "9b02666154489f3dcc41cad8762b2d18121257cf25d77d18d96e55f54243bd25"
+          "sha256": "d16806bb5935df9a4d3f829a818d3d617da1087d0e04361551bab92e544ae45f"
         }
       ],
       "error": null,
-      "duration_secs": 13.9
+      "duration_secs": 14.4
     }
   ]
 }
