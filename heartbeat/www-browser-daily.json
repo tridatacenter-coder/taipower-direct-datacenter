@@ -1,9 +1,9 @@
 {
-  "run_id": "20261229-014057",
+  "run_id": "20261230-014055",
   "route": "www-browser",
   "group": "daily",
-  "started_at": "2026-12-29T01:40:57.358535+08:00",
-  "duration_secs": 41.1,
+  "started_at": "2026-12-30T01:40:55.540899+08:00",
+  "duration_secs": 57.4,
   "counts": {
     "ok": 0,
     "skip": 0,
@@ -20,6 +20,6 @@
     "monthly_u047"
   ],
   "manifest": "manifest/latest-www-browser-daily.json",
-  "browser_duration_secs": 41.1,
-  "total_duration_secs": 41.1
+  "browser_duration_secs": 57.4,
+  "total_duration_secs": 57.4
 }
