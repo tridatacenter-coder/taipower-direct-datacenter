@@ -1,14 +1,16 @@
 {
-  "run_id": "20270102-013042",
+  "run_id": "20270103-013039",
   "route": "service-direct",
   "group": "daily",
-  "started_at": "2027-01-02T01:30:42.648473+08:00",
-  "duration_secs": 5.0,
+  "started_at": "2027-01-03T01:30:39.622136+08:00",
+  "duration_secs": 23.9,
   "counts": {
-    "ok": 1,
+    "ok": 0,
     "skip": 0,
-    "fail": 0
+    "fail": 1
   },
-  "failures": [],
+  "failures": [
+    "region_flow"
+  ],
   "manifest": "manifest/latest-service-direct-daily.json"
 }
